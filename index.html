@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English P.6 Term 2 - Fun Learning 16 Weeks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #002171; /* Midnight Blue */
+            --primary-accent: #ffb300; /* Gold/Amber */
+            --primary-orange: #f57c00; /* Orange */
+            --soft-bg: #e8eaf6; /* Light Indigo */
+            --font-main: 'Mali', cursive;
+            --success-green: #2e7d32;
+            --header-color: #001064;
+            --card-border: #1a237e;
+            --card-bg: #c5cae9;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--soft-bg);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(180deg, #c5cae9, #e8eaf6);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 6px dashed var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+
+        .score-panel {
+            background: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 3px solid var(--primary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        .author-text {
+            margin: 8px 0 0 0;
+            font-size: 0.95rem;
+            color: #424242;
+            font-weight: bold;
+        }
+
+        .week-selector {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 5px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .week-btn {
+            background: white;
+            border: 2px solid var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: var(--font-main);
+            transition: 0.3s;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .week-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 3px solid var(--primary-color);
+        }
+
+        .unit-tag {
+            background: var(--primary-accent);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .lesson-box {
+            background: #ffffff;
+            border: 2px solid var(--card-border);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+        }
+
+        .lesson-box:hover { transform: translateY(-5px); background: var(--card-bg); }
+        .lesson-box.viewed { background: #fff8e1; border-color: var(--primary-orange); }
+
+        .big-text { font-size: 1.3rem; display: block; margin-bottom: 5px; color: var(--header-color); font-weight: bold; line-height: 1.3; }
+        .sub-text { font-size: 0.85rem; color: #555; line-height: 1.2; }
+
+        .quiz-area {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+        }
+
+        .start-btn {
+            background: var(--success-green);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+
+        .start-btn:disabled { background: #ccc; box-shadow: 0 4px 0 #999; cursor: not-allowed; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+        }
+
+        .option-btn {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-family: var(--font-main);
+            cursor: pointer;
+        }
+
+        .option-btn:hover { background: var(--soft-bg); border-color: var(--primary-color); }
+
+        .progress-bar {
+            background: #eee;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-inner {
+            background: var(--success-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; color: var(--header-color);">🇬🇧 Fun English P.6 (เทอม 2)</h1>
+    <p class="author-text">พัฒนาบทเรียนโดย อาจารย์วุฒิชัย (Ajarn Wutthichai)</p>
+    <div class="score-panel">⭐ คะแนนสะสม: <span id="userScore">0</span></div>
+</header>
+
+<div class="container">
+    <div class="week-selector" id="weekBar"></div>
+
+    <div class="content-card">
+        <div id="unitDisplay" class="unit-tag"></div>
+        <h2 id="chapterTitle">กำลังโหลด...</h2>
+        <p id="chapterDesc" style="color: #666;"></p>
+        
+        <div class="lesson-grid" id="lessonItems"></div>
+
+        <div class="quiz-area">
+            <button id="quizBtn" class="start-btn" onclick="startQuiz()" disabled>📝 ทำแบบทดสอบ</button>
+            <p id="quizHint" style="font-size: 0.9rem; color: #d32f2f; margin-top: 10px;">กรุณาคลิกฟังคำศัพท์ให้ครบทุกคำก่อนเริ่มทำแบบทดสอบครับ</p>
+        </div>
+    </div>
+</div>
+
+<div id="quizModal" class="modal">
+    <div class="modal-content">
+        <div class="progress-bar"><div id="progBar" class="progress-inner"></div></div>
+        <h3 id="qNum" style="color: var(--primary-color);"></h3>
+        <h2 id="qText" style="white-space: pre-line;"></h2>
+        <div id="options"></div>
+    </div>
+</div>
+
+<script>
+    const data = [
+        {
+            unit: "Unit 1: Adjectives & Comparisons",
+            title: "สัปดาห์ที่ 1: คำคุณศัพท์คำยาว (Long Adjectives)",
+            desc: "คำคุณศัพท์ที่มี 2-3 พยางค์ขึ้นไป",
+            items: [
+                {t:"Beautiful 🦋", s:"Beautiful สวยงาม"}, {t:"Handsome 👱‍♂️", s:"Handsome หล่อ"}, 
+                {t:"Dangerous 🦈", s:"Dangerous อันตราย"}, {t:"Expensive 💎", s:"Expensive ราคาแพง"},
+                {t:"Important ❗", s:"Important สำคัญ"}, {t:"Interesting 📖", s:"Interesting น่าสนใจ"}, 
+                {t:"Exciting 🎢", s:"Exciting น่าตื่นเต้น"}, {t:"Delicious 🤤", s:"Delicious อร่อย"},
+                {t:"Careful 🧐", s:"Careful ระมัดระวัง"}, {t:"Popular 🌟", s:"Popular เป็นที่นิยม"}
+            ],
+            quiz: [
+                {q: "แหวนเพชร (Diamond ring) มักจะมีลักษณะอย่างไร?", a: "Expensive (ราคาแพง)", o: ["Delicious", "Expensive (ราคาแพง)", "Careful", "Handsome"]},
+                {q: "ฉลามและจระเข้ จัดเป็นสัตว์ลักษณะใด?", a: "Dangerous (อันตราย)", o: ["Dangerous (อันตราย)", "Beautiful", "Popular", "Careful"]},
+                {q: "หนังสือการ์ตูนเรื่องนี้น่าอ่านมากๆ ใช้คำคุณศัพท์ใด?", a: "Interesting (น่าสนใจ)", o: ["Handsome", "Dangerous", "Interesting (น่าสนใจ)", "Expensive"]},
+                {q: "อาหารจานนี้รสชาติดีมาก ใช้คำคุณศัพท์ใด?", a: "Delicious (อร่อย)", o: ["Important", "Beautiful", "Delicious (อร่อย)", "Careful"]},
+                {q: "นักร้องคนนี้มีแฟนคลับเยอะมาก แสดงว่าเขาเป็นคนอย่างไร?", a: "Popular (เป็นที่นิยม)", o: ["Dangerous", "Exciting", "Expensive", "Popular (เป็นที่นิยม)"]}
+            ]
+        },
+        {
+            unit: "Unit 1: Adjectives & Comparisons",
+            title: "สัปดาห์ที่ 2: เปรียบเทียบคำยาว (More / The most)",
+            desc: "ขั้นกว่าและขั้นสูงสุดของคำยาว",
+            items: [
+                {t:"More ➕", s:"More... than มากกว่า (ใช้กับคำยาว)"}, {t:"The most 🥇", s:"The most... มากที่สุด (ใช้กับคำยาว)"}, 
+                {t:"More beautiful 🦋", s:"More beautiful สวยกว่า"}, {t:"The most beautiful 🦚", s:"The most beautiful สวยที่สุด"},
+                {t:"More expensive 📱", s:"More expensive แพงกว่า"}, {t:"The most expensive 💎", s:"The most expensive แพงที่สุด"}, 
+                {t:"More dangerous 🐅", s:"More dangerous อันตรายกว่า"}, {t:"The most dangerous 🦈", s:"The most dangerous อันตรายที่สุด"},
+                {t:"Better 👍", s:"Better ดีกว่า (เปลี่ยนรูปจาก Good)"}, {t:"The best 🏆", s:"The best ดีที่สุด"}
+            ],
+            quiz: [
+                {q: "การเปรียบเทียบขั้นกว่า (กว่า) ของคำว่า 'Expensive' ต้องใช้คำใด?", a: "More expensive", o: ["Expensiver", "More expensive", "The most expensive", "Much expensive"]},
+                {q: "สัตว์ที่ 'อันตรายที่สุด' ในมหาสมุทร จะใช้คำใด?", a: "The most dangerous", o: ["More dangerous", "The most dangerous", "Dangerousest", "The dangerous"]},
+                {q: "โทรศัพท์แพง 'กว่า' นาฬิกา ต้องมีคำใดตามหลัง More expensive เสมอ?", a: "than", o: ["the", "than", "that", "this"]},
+                {q: "คำว่า 'ดีที่สุด' (ขั้นสูงสุดของ Good) คือคำใด?", a: "The best", o: ["Goodest", "More good", "Better", "The best"]},
+                {q: "ประโยคใดถูกต้องเมื่อจะบอกว่า 'แพงกว่า'?", a: "More expensive than", o: ["Expensiver than", "More expensive than", "Most expensive than", "More expensive the"]}
+            ]
+        },
+        {
+            unit: "Unit 2: Have you ever...?",
+            title: "สัปดาห์ที่ 3: ประสบการณ์ในอดีต (Present Perfect)",
+            desc: "คุณเคยทำสิ่งเหล่านี้ไหม? (Verb ช่อง 3)",
+            items: [
+                {t:"Seen 👀", s:"Seen เคยเห็น (V.3 ของ see)"}, {t:"Been 🗼", s:"Been เคยไป (V.3 ของ be/go)"}, 
+                {t:"Eaten 🍣", s:"Eaten เคยกิน (V.3 ของ eat)"}, {t:"Done 📝", s:"Done เคยทำ (V.3 ของ do)"},
+                {t:"Read 📖", s:"Read เคยอ่าน (V.3 ของ read อ่านว่าเรด)"}, {t:"Have you ever...? ❓", s:"Have you ever... คุณเคย...ไหม"}, 
+                {t:"Never ❌", s:"I have never... ฉันไม่เคย..."}, {t:"Sushi 🍣", s:"Sushi ซูชิ"},
+                {t:"Snow ❄️", s:"Snow หิมะ"}, {t:"Abroad ✈️", s:"Abroad ต่างประเทศ"}
+            ],
+            quiz: [
+                {q: "ประโยค 'คุณเคยไปต่างประเทศไหม?' ต้องพูดว่าอย่างไร?", a: "Have you ever been abroad?", o: ["Did you went abroad?", "Do you go abroad?", "Have you ever been abroad?", "Are you go abroad?"]},
+                {q: "คำกริยาช่อง 3 (Past Participle) ของ 'eat' (กิน) คือคำใด?", a: "Eaten", o: ["Ate", "Eated", "Eaten", "Eating"]},
+                {q: "ถ้าต้องการบอกว่า 'ฉันไม่เคยเห็นหิมะ' พูดว่าอย่างไร?", a: "I have never seen snow.", o: ["I don't see snow.", "I didn't see snow.", "I never saw snow.", "I have never seen snow."]},
+                {q: "โครงสร้าง Present Perfect Tense ในการถามประสบการณ์ ต้องขึ้นต้นด้วยคำใด?", a: "Have / Has", o: ["Do / Does", "Did", "Have / Has", "Are / Is"]},
+                {q: "คำว่า 'Seen' เป็นกริยาช่อง 3 ของคำใด?", a: "See (เห็น)", o: ["Say (พูด)", "See (เห็น)", "Sell (ขาย)", "Send (ส่ง)"]}
+            ]
+        },
+        {
+            unit: "Unit 2: Have you ever...?",
+            title: "สัปดาห์ที่ 4: การตอบคำถาม Present Perfect",
+            desc: "Yes, I have / No, I haven't",
+            items: [
+                {t:"Yes, I have ✅", s:"Yes, I have ใช่ ฉันเคย"}, {t:"No, I haven't ❌", s:"No, I haven't ไม่ ฉันไม่เคย"}, 
+                {t:"Yes, she has ✅", s:"Yes, she has ใช่ เธอเคย (ใช้กับประธานเอกพจน์)"}, {t:"Already 💯", s:"Already เรียบร้อยแล้ว (ทำแล้ว)"},
+                {t:"Yet ⏳", s:"Yet ยังเลย (ใช้ในประโยคปฏิเสธ/คำถาม)"}, {t:"Just 🤏", s:"Just เพิ่งจะ (ทำเสร็จไปหมาดๆ)"}, 
+                {t:"Finished 🏁", s:"Finished homework ทำการบ้านเสร็จแล้ว"}, {t:"Ridden 🐎", s:"Ridden a horse เคยขี่ม้า (V.3 ของ ride)"},
+                {t:"Met 🤝", s:"Met a star เคยเจอคนดัง (V.3 ของ meet)"}, {t:"Won 🏆", s:"Won a prize เคยชนะรางวัล (V.3 ของ win)"}
+            ],
+            quiz: [
+                {q: "ถ้ามีคนถามว่า 'Have you ever ridden a horse?' (คุณเคยขี่ม้าไหม) ถ้าเคย จะตอบว่าอย่างไร?", a: "Yes, I have.", o: ["Yes, I do.", "Yes, I did.", "Yes, I am.", "Yes, I have."]},
+                {q: "ถ้าทำการบ้านเสร็จ 'เรียบร้อยแล้ว' จะใช้คำใด?", a: "Already", o: ["Yet", "Just", "Already", "Never"]},
+                {q: "ในประโยค 'I haven't finished my homework ____.' คำที่หายไปคือคำใด? (แปลว่า ยังเลย)", a: "yet", o: ["already", "just", "yet", "ever"]},
+                {q: "ประธาน 'He' (เขาผู้ชาย) ใช้กับ Have หรือ Has?", a: "Has", o: ["Have", "Has", "Is", "Does"]},
+                {q: "คำว่า 'Met' เป็นกริยาช่อง 3 ของคำใด?", a: "Meet (พบเจอ)", o: ["Make", "Meet (พบเจอ)", "Match", "Miss"]}
+            ]
+        },
+        {
+            unit: "Unit 3: Save the Earth",
+            title: "สัปดาห์ที่ 5: สิ่งแวดล้อมรอบตัว (Environment)",
+            desc: "เราจะช่วยโลกของเราได้อย่างไร?",
+            items: [
+                {t:"Environment 🌳", s:"Environment สิ่งแวดล้อม"}, {t:"Earth 🌍", s:"Earth โลกของเรา"}, 
+                {t:"Reduce 📉", s:"Reduce ลดการใช้"}, {t:"Reuse 🔄", s:"Reuse ใช้ซ้ำ"},
+                {t:"Recycle ♻️", s:"Recycle นำกลับมาใช้ใหม่"}, {t:"Plastic bag 🛍️", s:"Plastic bag ถุงพลาสติก"}, 
+                {t:"Trash 🗑️", s:"Trash / Garbage ขยะ"}, {t:"Pollution 💨", s:"Pollution มลพิษ"},
+                {t:"Plant trees 🌱", s:"Plant trees ปลูกต้นไม้"}, {t:"Save 🦸", s:"Save the earth ช่วยรักษาโลก"}
+            ],
+            quiz: [
+                {q: "การนำกระดาษที่ใช้แล้วไปผ่านกระบวนการทำเป็นกระดาษแผ่นใหม่ เรียกว่าอะไร?", a: "Recycle (รีไซเคิล)", o: ["Reduce", "Reuse", "Recycle (รีไซเคิล)", "Refuse"]},
+                {q: "การใช้ 'ถุงผ้า' แทน 'ถุงพลาสติก' (Plastic bag) เป็นการทำอะไร?", a: "Reduce (ลดการใช้)", o: ["Reduce (ลดการใช้)", "Recycle", "Plant", "Pollution"]},
+                {q: "มลพิษทางอากาศ หรือน้ำเสีย ภาษาอังกฤษเรียกว่าอะไร?", a: "Pollution", o: ["Environment", "Trash", "Pollution", "Earth"]},
+                {q: "สิ่งที่เราควร 'ปลูก' (Plant) เพื่อช่วยให้โลกเย็นลง คืออะไร?", a: "Trees (ต้นไม้)", o: ["Trash", "Plastic", "Trees (ต้นไม้)", "Pollution"]},
+                {q: "หลัก 3R ในการรักษาสิ่งแวดล้อม คือข้อใด?", a: "Reduce, Reuse, Recycle", o: ["Read, Run, Rest", "Reduce, Reuse, Recycle", "Red, Round, Right", "Return, Reply, Rewind"]}
+            ]
+        },
+        {
+            unit: "Unit 3: Save the Earth",
+            title: "สัปดาห์ที่ 6: ภัยพิบัติทางธรรมชาติ (Natural Disasters)",
+            desc: "คำศัพท์เกี่ยวกับภัยธรรมชาติ",
+            items: [
+                {t:"Disaster 🌋", s:"Disaster ภัยพิบัติ"}, {t:"Flood 🌊", s:"Flood น้ำท่วม"}, 
+                {t:"Earthquake 🫨", s:"Earthquake แผ่นดินไหว"}, {t:"Drought 🏜️", s:"Drought ความแห้งแล้ง"},
+                {t:"Storm ⛈️", s:"Storm พายุ"}, {t:"Tsunami 🌊", s:"Tsunami คลื่นสึนามิ"}, 
+                {t:"Global warming 🌡️", s:"Global warming ภาวะโลกร้อน"}, {t:"Destroy 💥", s:"Destroy ทำลาย"},
+                {t:"Protect 🛡️", s:"Protect ปกป้อง/ป้องกัน"}, {t:"Safe 🦺", s:"Safe ปลอดภัย"}
+            ],
+            quiz: [
+                {q: "ภัยธรรมชาติที่แผ่นดินสั่นสะเทือน เรียกว่าอะไร?", a: "Earthquake (แผ่นดินไหว)", o: ["Flood", "Drought", "Earthquake (แผ่นดินไหว)", "Storm"]},
+                {q: "ถ้าฝนตกหนักมากๆ หลายวัน อาจทำให้เกิดภัยพิบัติใด?", a: "Flood (น้ำท่วม)", o: ["Drought", "Tsunami", "Earthquake", "Flood (น้ำท่วม)"]},
+                {q: "สภาวะที่อุณหภูมิของโลกสูงขึ้น เรียกว่าอะไร?", a: "Global warming (ภาวะโลกร้อน)", o: ["Storm", "Global warming (ภาวะโลกร้อน)", "Safe", "Disaster"]},
+                {q: "ความแห้งแล้ง ขาดน้ำเป็นเวลานาน ภาษาอังกฤษคือคำใด?", a: "Drought", o: ["Storm", "Drought", "Flood", "Tsunami"]},
+                {q: "คำว่า 'ปลอดภัย' ภาษาอังกฤษคือคำใด?", a: "Safe", o: ["Destroy", "Protect", "Disaster", "Safe"]}
+            ]
+        },
+        {
+            unit: "Unit 4: Future Predictions",
+            title: "สัปดาห์ที่ 7: การคาดเดาอนาคต (Will / Won't)",
+            desc: "อนาคตจะเกิดอะไรขึ้นบ้าง?",
+            items: [
+                {t:"Will 🔮", s:"Will จะ (เกิดขึ้นในอนาคต)"}, {t:"Won't ❌", s:"Won't จะไม่ (ย่อมาจาก will not)"}, 
+                {t:"I think 🤔", s:"I think... ฉันคิดว่า..."}, {t:"Probably 🤷", s:"Probably อาจจะ"},
+                {t:"Robot 🤖", s:"Robot หุ่นยนต์"}, {t:"Flying car 🛸", s:"Flying car รถบินได้"}, 
+                {t:"Space 🌌", s:"Space อวกาศ/นอกโลก"}, {t:"People 👥", s:"People ผู้คน"},
+                {t:"Future 🚀", s:"Future อนาคต"}, {t:"Live 🏡", s:"Live อาศัยอยู่"}
+            ],
+            quiz: [
+                {q: "คำว่า 'Will' ใช้เพื่อบอกสิ่งใด?", a: "เหตุการณ์ที่จะเกิดขึ้นในอนาคต", o: ["เหตุการณ์ในอดีต", "สิ่งที่กำลังทำตอนนี้", "เหตุการณ์ที่จะเกิดขึ้นในอนาคต", "สิ่งที่ทำเป็นประจำ"]},
+                {q: "คำว่า 'Won't' (จะไม่) ย่อมาจากคำว่าอะไร?", a: "Will not", o: ["Will no", "Would not", "Will not", "Want not"]},
+                {q: "ฉันคิดว่าผู้คน 'จะอาศัยอยู่' บนดวงจันทร์ พูดว่าอย่างไร?", a: "People will live on the moon.", o: ["People won't live...", "People did live...", "People will live on the moon.", "People are live..."]},
+                {q: "ในอนาคต เราอาจจะมี 'รถบินได้' ภาษาอังกฤษเรียกว่าอะไร?", a: "Flying car", o: ["Robot", "Space", "Flying car", "Future"]},
+                {q: "คำว่า 'อนาคต' ภาษาอังกฤษคือข้อใด?", a: "Future", o: ["Past", "Present", "Future", "Space"]}
+            ]
+        },
+        {
+            unit: "Unit 4: Future Predictions",
+            title: "สัปดาห์ที่ 8: การให้เหตุผล (Because / So)",
+            desc: "เพราะว่า... ดังนั้น...",
+            items: [
+                {t:"Because 💡", s:"Because เพราะว่า (บอกเหตุผล)"}, {t:"So ➡️", s:"So ดังนั้น (บอกผลลัพธ์)"}, 
+                {t:"Why? ❓", s:"Why ทำไม"}, {t:"Sick 🤒", s:"Sick ป่วย"},
+                {t:"Medicine 💊", s:"Medicine ยา"}, {t:"Tired 😮‍💨", s:"Tired เหนื่อย"}, 
+                {t:"Sleep 😴", s:"Sleep นอนหลับ"}, {t:"Late 🐢", s:"Late สาย"},
+                {t:"Run 🏃", s:"Run วิ่ง"}, {t:"Hungry 😋", s:"Hungry หิว"}
+            ],
+            quiz: [
+                {q: "ประโยคคำถามที่ขึ้นต้นด้วย 'Why?' (ทำไม) ควรตอบด้วยคำใด?", a: "Because (เพราะว่า)", o: ["So", "Because (เพราะว่า)", "And", "But"]},
+                {q: "I am hungry, _____ I want to eat pizza. เติมคำใด? (ฉันหิว 'ดังนั้น' ฉันอยากกินพิซซ่า)", a: "so", o: ["because", "so", "or", "why"]},
+                {q: "I didn't go to school _____ I was sick. เติมคำใด? (ฉันไม่ได้ไปโรงเรียน 'เพราะว่า' ฉันป่วย)", a: "because", o: ["so", "because", "but", "when"]},
+                {q: "He woke up late, _____ he ran to school. เติมคำใด? (เขาตื่นสาย 'ดังนั้น' เขาจึงวิ่งไปโรงเรียน)", a: "so", o: ["because", "so", "where", "why"]},
+                {q: "ถ้าเรา 'Tired' (เหนื่อย) ดังนั้น (so) เราควรทำอะไร?", a: "Sleep (นอนหลับ)", o: ["Run", "Play", "Sleep (นอนหลับ)", "Eat"]}
+            ]
+        },
+        {
+            unit: "ทบทวนบทเรียน (Mid-term)",
+            title: "สัปดาห์ที่ 9: ทบทวนครึ่งเทอม 2",
+            desc: "ทดสอบความรู้ที่เรียนมา",
+            items: [
+                {t:"Review 🔄", s:"Review ทบทวน"}, {t:"More expensive 📱", s:"More expensive แพงกว่า"}, 
+                {t:"The best 🏆", s:"The best ดีที่สุด"}, {t:"Have you ever? ❓", s:"Have you ever? คุณเคย...ไหม"},
+                {t:"Already 💯", s:"Already ทำเรียบร้อยแล้ว"}, {t:"Environment 🌳", s:"Environment สิ่งแวดล้อม"}, 
+                {t:"Pollution 💨", s:"Pollution มลพิษ"}, {t:"Earthquake 🫨", s:"Earthquake แผ่นดินไหว"},
+                {t:"Will 🔮", s:"Will จะ (อนาคต)"}, {t:"Because 💡", s:"Because เพราะว่า"}
+            ],
+            quiz: [
+                {q: "คำว่า 'แพงที่สุด' คือข้อใด?", a: "The most expensive", o: ["More expensive", "The most expensive", "Expensiver", "Most expensive"]},
+                {q: "ถ้าเพื่อนถามว่า 'Have you ever been to Japan?' (คุณเคยไปญี่ปุ่นไหม) ควรตอบว่าอย่างไร?", a: "Yes, I have. / No, I haven't.", o: ["Yes, I am.", "Yes, I do.", "Yes, I have. / No, I haven't.", "No, I don't."]},
+                {q: "คำว่า 'ภาวะโลกร้อน' คือข้อใด?", a: "Global warming", o: ["Earthquake", "Flood", "Global warming", "Pollution"]},
+                {q: "เราจะใช้คำว่า 'Will' ในกรณีใด?", a: "บอกสิ่งที่ 'จะ' เกิดขึ้นในอนาคต", o: ["บอกสิ่งที่ทำไปแล้ว", "บอกสิ่งที่กำลังทำ", "บอกสิ่งที่ 'จะ' เกิดขึ้นในอนาคต", "บอกความรู้สึก"]},
+                {q: "I like English _____ it is fun. (ฉันชอบภาษาอังกฤษ 'เพราะว่า' มันสนุก) เติมคำใด?", a: "because", o: ["so", "because", "but", "and"]}
+            ]
+        },
+        {
+            unit: "Unit 5: Technology & Gadgets",
+            title: "สัปดาห์ที่ 10: เทคโนโลยีรอบตัว",
+            desc: "คำศัพท์ไอทีและอุปกรณ์ต่างๆ",
+            items: [
+                {t:"Smartphone 📱", s:"Smartphone สมาร์ทโฟน/มือถือ"}, {t:"Laptop 💻", s:"Laptop คอมพิวเตอร์พกพา"}, 
+                {t:"Internet 🌐", s:"Internet อินเทอร์เน็ต"}, {t:"Website 🖥️", s:"Website เว็บไซต์"},
+                {t:"Application 📲", s:"Application / App แอปพลิเคชัน"}, {t:"Download ⬇️", s:"Download ดาวน์โหลด"}, 
+                {t:"Upload ⬆️", s:"Upload อัปโหลด"}, {t:"Password 🔑", s:"Password รหัสผ่าน"},
+                {t:"Message ✉️", s:"Message ข้อความ"}, {t:"Screen 📺", s:"Screen หน้าจอ"}
+            ],
+            quiz: [
+                {q: "การนำไฟล์หรือรูปภาพจากเครื่องเราขึ้นไปไว้บนอินเทอร์เน็ต เรียกว่าอะไร?", a: "Upload (อัปโหลด)", o: ["Download", "Upload (อัปโหลด)", "Message", "Website"]},
+                {q: "คอมพิวเตอร์แบบพกพา พับได้ ภาษาอังกฤษเรียกว่าอะไร?", a: "Laptop", o: ["Smartphone", "Screen", "Laptop", "Desktop"]},
+                {q: "เพื่อความปลอดภัยในการใช้งานคอมพิวเตอร์ เราต้องตั้งค่าสิ่งใด?", a: "Password (รหัสผ่าน)", o: ["Message", "Application", "Password (รหัสผ่าน)", "Screen"]},
+                {q: "ถ้าเราอยากได้เกมมาเล่นในมือถือ เราต้องกดปุ่มอะไร?", a: "Download (ดาวน์โหลด)", o: ["Upload", "Download (ดาวน์โหลด)", "Message", "Password"]},
+                {q: "โปรแกรมต่างๆ ที่เราเล่นในมือถือ เรียกว่าอะไร?", a: "Application / App", o: ["Website", "Screen", "Application / App", "Laptop"]}
+            ]
+        },
+        {
+            unit: "Unit 6: Giving Instructions",
+            title: "สัปดาห์ที่ 11: การบอกลำดับขั้นตอน (Sequence Words)",
+            desc: "อธิบายวิธีทำอาหาร หรือวิธีไปสถานที่",
+            items: [
+                {t:"First 1️⃣", s:"First อันดับแรก"}, {t:"Next 2️⃣", s:"Next ถัดไป"}, 
+                {t:"Then 3️⃣", s:"Then จากนั้น"}, {t:"After that 4️⃣", s:"After that หลังจากนั้น"},
+                {t:"Finally 5️⃣", s:"Finally ในท้ายที่สุด/สุดท้าย"}, {t:"Instruction 📝", s:"Instruction คำแนะนำ/ขั้นตอน"}, 
+                {t:"Make 🛠️", s:"Make a sandwich ทำแซนด์วิช"}, {t:"Bread 🍞", s:"Bread ขนมปัง"},
+                {t:"Put ⬇️", s:"Put วาง/ใส่"}, {t:"Eat 😋", s:"Eat กิน"}
+            ],
+            quiz: [
+                {q: "เวลาเริ่มต้นอธิบายขั้นตอนแรก เราควรใช้คำใด?", a: "First", o: ["Next", "Then", "First", "Finally"]},
+                {q: "คำบอกลำดับขั้นตอนใดที่มักจะใช้เป็น 'ขั้นตอนสุดท้าย'?", a: "Finally", o: ["First", "After that", "Then", "Finally"]},
+                {q: "คำว่า 'จากนั้น' หรือ 'ถัดไป' มักใช้คำใด?", a: "Next / Then", o: ["First", "Finally", "Next / Then", "End"]},
+                {q: "ประโยค '_____, put the bread on a plate.' (อันดับแรก, วางขนมปังบนจาน) เติมคำใด?", a: "First", o: ["Finally", "First", "Then", "After that"]},
+                {q: "ประโยค '_____, eat and enjoy!' (สุดท้าย, ทานให้อร่อย) เติมคำใด?", a: "Finally", o: ["First", "Next", "Then", "Finally"]}
+            ]
+        },
+        {
+            unit: "Unit 7: Phonics Fun",
+            title: "สัปดาห์ที่ 12: คำพ้องเสียง (Homophones)",
+            desc: "ออกเสียงเหมือนกัน แต่เขียนและแปลไม่เหมือนกัน",
+            items: [
+                {t:"See / Sea 👁️🌊", s:"See (มองเห็น) / Sea (ทะเล)"}, {t:"Two / Too 2️⃣✌️", s:"Two (เลข 2) / Too (ด้วย/เกินไป)"}, 
+                {t:"Write / Right ✍️✅", s:"Write (เขียน) / Right (ขวา/ถูกต้อง)"}, {t:"Sun / Son ☀️👦", s:"Sun (พระอาทิตย์) / Son (ลูกชาย)"},
+                {t:"Meat / Meet 🥩🤝", s:"Meat (เนื้อสัตว์) / Meet (พบเจอ)"}, {t:"Hour / Our ⏳👨‍👩‍👧‍👦", s:"Hour (ชั่วโมง) / Our (ของพวกเรา)"}, 
+                {t:"Buy / By 🛒🚌", s:"Buy (ซื้อ) / By (โดย/ข้างๆ)"}, {t:"Flour / Flower 🌾🌸", s:"Flour (แป้งทำขนม) / Flower (ดอกไม้)"},
+                {t:"Here / Hear 👇👂", s:"Here (ที่นี่) / Hear (ได้ยิน)"}, {t:"Homophone 🗣️", s:"Homophone คำพ้องเสียง"}
+            ],
+            quiz: [
+                {q: "คำว่า 'Sea' (ทะเล) ออกเสียงเหมือนกับคำใด?", a: "See (มองเห็น)", o: ["Say", "See (มองเห็น)", "She", "Saw"]},
+                {q: "คำว่า 'Write' (เขียน) ออกเสียงเหมือนกับคำใด?", a: "Right (ขวา/ถูกต้อง)", o: ["White", "Ride", "Right (ขวา/ถูกต้อง)", "Read"]},
+                {q: "I like to eat _____. (เนื้อสัตว์) ต้องใช้คำใด?", a: "Meat", o: ["Meet", "Meat", "Met", "Mite"]},
+                {q: "My mother has a _____. (ลูกชาย) ต้องใช้คำใด?", a: "Son", o: ["Sun", "Son", "Sin", "Soon"]},
+                {q: "คำว่า 'Buy' (ซื้อ) ออกเสียงเหมือนกับคำใด?", a: "By (โดย/ข้างๆ)", o: ["Boy", "Bye", "By (โดย/ข้างๆ)", "But"]}
+            ]
+        },
+        {
+            unit: "Unit 7: Phonics Fun",
+            title: "สัปดาห์ที่ 13: การเน้นพยางค์ (Syllable Stress)",
+            desc: "เน้นเสียงถูก ความหมายชัดเจน",
+            items: [
+                {t:"RE-cord 📼", s:"RE-cord การบันทึก/แผ่นเสียง (เน้นพยางค์หน้า เป็นคำนาม)"}, {t:"re-CORD 🔴", s:"re-CORD บันทึกเสียง (เน้นพยางค์หลัง เป็นกริยา)"}, 
+                {t:"PRE-sent 🎁", s:"PRE-sent ของขวัญ (เน้นหน้า)"}, {t:"pre-SENT 🎤", s:"pre-SENT นำเสนอ (เน้นหลัง)"},
+                {t:"STA-tion 🚉", s:"STA-tion สถานี (คำลงท้าย -tion เน้นพยางค์ก่อนหน้า)"}, {t:"in-for-MA-tion ℹ️", s:"in-for-MA-tion ข้อมูล (เน้นที่ MA)"}, 
+                {t:"pho-TOG-ra-pher 📸", s:"pho-TOG-ra-pher ช่างภาพ (เน้นที่ TOG)"}, {t:"ba-NA-na 🍌", s:"ba-NA-na กล้วย (เน้นที่ NA)"},
+                {t:"Syllable 🗣️", s:"Syllable พยางค์"}, {t:"Stress 💥", s:"Stress การเน้นเสียงหนัก"}
+            ],
+            quiz: [
+                {q: "คำว่า 'ของขวัญ' (Present) ต้องเน้นเสียงหนักที่พยางค์ใด?", a: "พยางค์แรก (PRE-sent)", o: ["พยางค์แรก (PRE-sent)", "พยางค์หลัง (pre-SENT)", "ออกเสียงเท่ากัน", "ไม่ออกเสียง"]},
+                {q: "คำที่ลงท้ายด้วย -tion (เช่น Station, Information) มักจะเน้นเสียงหนักที่พยางค์ใด?", a: "พยางค์ก่อน -tion", o: ["พยางค์แรกสุด", "พยางค์สุดท้าย (-tion)", "พยางค์ก่อน -tion", "พยางค์ใดก็ได้"]},
+                {q: "คำว่า Banana (กล้วย) เน้นเสียงหนักที่พยางค์ใด?", a: "พยางค์กลาง (NA)", o: ["พยางค์หน้า (BA)", "พยางค์กลาง (NA)", "พยางค์หลัง (NA)", "ไม่มีการเน้น"]},
+                {q: "ถ้าเราจะ 'นำเสนอ' งานหน้าชั้นเรียน (Present เป็นกริยา) ต้องเน้นเสียงที่ใด?", a: "พยางค์หลัง (pre-SENT)", o: ["พยางค์หน้า (PRE-sent)", "พยางค์หลัง (pre-SENT)", "พยางค์แรกสุด", "ออกเสียงเบาๆ"]},
+                {q: "การเน้นพยางค์ในภาษาอังกฤษเรียกว่าอะไร?", a: "Syllable Stress", o: ["Phonics", "Homophone", "Syllable Stress", "Vowel"]}
+            ]
+        },
+        {
+            unit: "Unit 8: Special Days",
+            title: "สัปดาห์ที่ 14: เทศกาล ป.6 เทอม 2",
+            desc: "วันสำคัญที่ควรรู้จัก",
+            items: [
+                {t:"Chinese New Year 🧧", s:"Chinese New Year วันตรุษจีน"}, {t:"Red envelope 🧧", s:"Red envelope ซองอั่งเปา"}, 
+                {t:"Lion dance 🦁", s:"Lion dance การเชิดสิงโต"}, {t:"Earth Day 🌍", s:"Earth Day วันคุ้มครองโลก"},
+                {t:"Valentine's Day 💝", s:"Valentine's Day วันแห่งความรัก"}, {t:"Rose 🌹", s:"Rose ดอกกุหลาบ"}, 
+                {t:"Chocolate 🍫", s:"Chocolate ช็อกโกแลต"}, {t:"Summer holiday 🏖️", s:"Summer holiday ปิดเทอมฤดูร้อน"},
+                {t:"Celebrate 🎊", s:"Celebrate เฉลิมฉลอง"}, {t:"Wish 🙏", s:"Wish อวยพร/ความปรารถนา"}
+            ],
+            quiz: [
+                {q: "เทศกาลใดที่เรามักจะได้ซองสีแดง (Red envelope)?", a: "Chinese New Year (ตรุษจีน)", o: ["Earth Day", "Valentine's Day", "Chinese New Year (ตรุษจีน)", "Summer holiday"]},
+                {q: "วันคุ้มครองโลก (รณรงค์เรื่องสิ่งแวดล้อม) คือวันใด?", a: "Earth Day", o: ["Valentine's Day", "Earth Day", "Halloween", "Christmas"]},
+                {q: "ในวันวาเลนไทน์ ผู้คนมักจะมอบสิ่งใดให้กัน?", a: "Rose และ Chocolate", o: ["Red envelope", "Lion dance", "Rose และ Chocolate", "Pumpkin"]},
+                {q: "การเชิดสิงโต (Lion dance) มักจะอยู่ในเทศกาลใด?", a: "Chinese New Year", o: ["Chinese New Year", "Valentine's Day", "Earth Day", "Songkran"]},
+                {q: "ปิดเทอมใหญ่ช่วงเดือนมีนา-พฤษภา ภาษาอังกฤษเรียกว่าอะไร?", a: "Summer holiday", o: ["Winter holiday", "Spring break", "Summer holiday", "Weekend"]}
+            ]
+        },
+        {
+            unit: "Unit 8: Farewell & Graduation",
+            title: "สัปดาห์ที่ 15: อำลา ป.6",
+            desc: "เตรียมตัวขึ้น ม.1 และความทรงจำดีๆ",
+            items: [
+                {t:"Graduate 🎓", s:"Graduate จบการศึกษา"}, {t:"High school 🏫", s:"High school โรงเรียนมัธยม"}, 
+                {t:"Primary school 🎒", s:"Primary school โรงเรียนประถม (ที่เรากำลังจะจบ)"}, {t:"Memory 💭", s:"Memory ความทรงจำ"},
+                {t:"Miss you 🥺", s:"Miss you คิดถึงนะ"}, {t:"Good luck 🍀", s:"Good luck ขอให้โชคดี"}, 
+                {t:"Thank you 🙏", s:"Thank you teacher ขอบคุณคุณครู"}, {t:"Friendship 🤝", s:"Friendship มิตรภาพ"},
+                {t:"Future 🚀", s:"Future อนาคต"}, {t:"Congratulations 🎉", s:"Congratulations ขอแสดงความยินดี"}
+            ],
+            quiz: [
+                {q: "คำว่า 'จบการศึกษา' ภาษาอังกฤษคือคำว่าอะไร?", a: "Graduate", o: ["Memory", "Graduate", "Miss you", "Good luck"]},
+                {q: "เมื่อเพื่อน ป.6 กำลังจะแยกย้ายไปเรียนต่อ เราควรพูดอวยพรว่าอะไร?", a: "Good luck (ขอให้โชคดี)", o: ["Bad luck", "Good luck (ขอให้โชคดี)", "Sorry", "Welcome"]},
+                {q: "ถ้าเพื่อนเรียนจบ เราควรพูดแสดงความยินดีว่าอย่างไร?", a: "Congratulations!", o: ["Thank you!", "Congratulations!", "Good morning!", "Excuse me."]},
+                {q: "โรงเรียนระดับ 'มัธยม' (ม.1 ขึ้นไป) เรียกว่าอะไร?", a: "High school", o: ["Primary school", "Kindergarten", "High school", "University"]},
+                {q: "คำว่า 'คิดถึงนะ' ภาษาอังกฤษพูดว่าอย่างไร?", a: "Miss you", o: ["Love you", "Thank you", "Miss you", "See you"]}
+            ]
+        },
+        {
+            unit: "บทสรุปและทดสอบปลายภาค",
+            title: "สัปดาห์ที่ 16: ทบทวนก่อนจบประถม",
+            desc: "ทดสอบความรู้ ป.6 เทอม 2",
+            items: [
+                {t:"Review 🔄", s:"Review ทบทวน"}, {t:"Upload ⬆️", s:"Upload อัปโหลด"}, 
+                {t:"Because 💡", s:"Because เพราะว่า"}, {t:"First 1️⃣", s:"First อันดับแรก (ลำดับขั้นตอน)"},
+                {t:"See / Sea 👁️🌊", s:"Homophone คำพ้องเสียง"}, {t:"Red envelope 🧧", s:"Red envelope ซองอั่งเปา"}, 
+                {t:"Reduce 📉", s:"Reduce ลดการใช้"}, {t:"Earthquake 🫨", s:"Earthquake แผ่นดินไหว"},
+                {t:"Will 🔮", s:"Will จะ (อนาคต)"}, {t:"Congratulations 🎉", s:"Congratulations ขอแสดงความยินดี"}
+            ],
+            quiz: [
+                {q: "การเอาไฟล์จากเครื่องเราขึ้นไปบนอินเทอร์เน็ต คืออะไร?", a: "Upload", o: ["Download", "Upload", "Password", "Message"]},
+                {q: "คำบอกลำดับขั้นตอน 'อันดับแรก' ควรใช้คำใด?", a: "First", o: ["Next", "Then", "Finally", "First"]},
+                {q: "I am happy _____ I passed the test. (ฉันมีความสุข 'เพราะว่า' ฉันสอบผ่าน) เติมคำใด?", a: "because", o: ["so", "but", "because", "and"]},
+                {q: "คำว่า 'Sea' (ทะเล) พ้องเสียงกับคำใด?", a: "See (มองเห็น)", o: ["Say", "See (มองเห็น)", "She", "Saw"]},
+                {q: "คำกล่าว 'ขอแสดงความยินดี' ในวันจบการศึกษา คือคำใด?", a: "Congratulations", o: ["Good luck", "Thank you", "Congratulations", "Miss you"]}
+            ]
+        }
+    ];
+
+    let currentWeek = 0;
+    let score = 0;
+    let viewedItems = new Set();
+    let currentQuizIndex = 0;
+
+    function init() {
+        const bar = document.getElementById('weekBar');
+        bar.innerHTML = '';
+        data.forEach((w, i) => {
+            const b = document.createElement('button');
+            b.className = 'week-btn' + (i === 0 ? ' active' : '');
+            b.innerText = 'สัปดาห์ที่ ' + (i + 1);
+            b.onclick = () => switchWeek(i);
+            bar.appendChild(b);
+        });
+        loadWeek(0);
+    }
+
+    function switchWeek(idx) {
+        currentWeek = idx;
+        viewedItems.clear();
+        document.querySelectorAll('.week-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        loadWeek(idx);
+    }
+
+    function loadWeek(idx) {
+        const w = data[idx];
+        document.getElementById('unitDisplay').innerText = w.unit;
+        document.getElementById('chapterTitle').innerText = w.title;
+        document.getElementById('chapterDesc').innerText = w.desc;
+        
+        const grid = document.getElementById('lessonItems');
+        grid.innerHTML = '';
+        w.items.forEach((item, i) => {
+            const box = document.createElement('div');
+            box.className = 'lesson-box';
+            box.innerHTML = `<span class="big-text">${item.t}</span><span class="sub-text">คลิกเพื่อฟังเสียง</span>`;
+            box.onclick = () => {
+                speak(item.s);
+                box.classList.add('viewed');
+                viewedItems.add(i);
+                checkReady();
+            };
+            grid.appendChild(box);
+        });
+        checkReady();
+    }
+
+    function checkReady() {
+        const ready = viewedItems.size >= data[currentWeek].items.length;
+        document.getElementById('quizBtn').disabled = !ready;
+        document.getElementById('quizHint').style.display = ready ? 'none' : 'block';
+    }
+
+    // ฟังก์ชันอ่านออกเสียงภาษาอังกฤษและไทยแบบแยกสำเนียงและความเร็ว
+    function speak(txt) {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel(); 
+        
+        // แยกข้อความภาษาอังกฤษที่อยู่ด้านหน้า และข้อความภาษาไทยที่อยู่ด้านหลัง
+        const engPartMatch = txt.match(/^[^ก-๙]+/);
+        const thaiPartMatch = txt.match(/[ก-๙].*/);
+
+        if (engPartMatch && thaiPartMatch && engPartMatch[0].trim().length > 0) {
+            // อ่านภาษาอังกฤษช้าๆ ชัดๆ (0.5)
+            const uEng = new SpeechSynthesisUtterance(engPartMatch[0].trim());
+            uEng.lang = 'en-US'; 
+            uEng.rate = 0.5; 
+            
+            // อ่านคำแปลภาษาไทย ความเร็วปกติ
+            const uThai = new SpeechSynthesisUtterance(thaiPartMatch[0].trim());
+            uThai.lang = 'th-TH';
+            uThai.rate = 0.9; 
+
+            speechSynthesis.speak(uEng);
+            speechSynthesis.speak(uThai);
+        } else {
+            const u = new SpeechSynthesisUtterance(txt);
+            if (!/[ก-๙]/.test(txt)) {
+                u.lang = 'en-US';
+                u.rate = 0.5;
+            } else {
+                u.lang = 'th-TH'; 
+                u.rate = 0.85; 
+            }
+            speechSynthesis.speak(u);
+        }
+    }
+
+    function startQuiz() {
+        currentQuizIndex = 0;
+        document.getElementById('quizModal').style.display = 'flex';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const qData = data[currentWeek].quiz[currentQuizIndex];
+        const total = data[currentWeek].quiz.length;
+        
+        document.getElementById('qNum').innerText = `ข้อที่ ${currentQuizIndex + 1} / ${total}`;
+        document.getElementById('qText').innerText = qData.q;
+        document.getElementById('progBar').style.width = (currentQuizIndex / total * 100) + '%';
+        
+        const opts = document.getElementById('options');
+        opts.innerHTML = '';
+        qData.o.forEach(o => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = o;
+            btn.onclick = () => handleAnswer(o, qData.a);
+            opts.appendChild(btn);
+        });
+        
+        // อ่านคำถาม
+        speak(qData.q);
+    }
+
+    function handleAnswer(ans, correct) {
+        if (ans === correct) {
+            score += 10;
+            document.getElementById('userScore').innerText = score;
+            speak("Correct ถูกต้องครับ เก่งมาก");
+        } else {
+            speak("Try again ลองใหม่อีกนิดนะครับ");
+        }
+
+        currentQuizIndex++;
+        if (currentQuizIndex < data[currentWeek].quiz.length) {
+            setTimeout(showQuestion, 2000);
+        } else {
+            setTimeout(() => {
+                document.getElementById('progBar').style.width = '100%';
+                document.getElementById('qNum').innerText = "🎉 ยินดีด้วย!";
+                document.getElementById('qText').innerText = `จบการเรียนสัปดาห์ที่ ${currentWeek+1}!\nคะแนนสะสมรวม: ${score} คะแนน`;
+                
+                const opts = document.getElementById('options');
+                opts.innerHTML = '';
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'start-btn';
+                closeBtn.innerText = 'ปิดหน้าต่าง';
+                closeBtn.onclick = () => document.getElementById('quizModal').style.display = 'none';
+                opts.appendChild(closeBtn);
+                
+                speak("Very good เก่งมากครับ ทำแบบทดสอบครบแล้ว");
+            }, 1000);
+        }
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
